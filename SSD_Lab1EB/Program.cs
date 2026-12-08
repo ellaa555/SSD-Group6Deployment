@@ -59,6 +59,24 @@ namespace SSD_Lab1EB
                 app.UseHsts();
             }
 
+            // Security headers middleware
+            app.Use(async (context, next) =>
+            {
+                // set HTTP response headers
+                context.Response.Headers["Content-Security-Policy"] =
+                    "default-src 'self'; style-src 'self' 'unsafe-inline'; " +
+                    "img-src 'self' data:; frame-ancestors 'none'; " +
+                    "object-src 'none'; base-uri 'self';";
+
+                context.Response.Headers["X-Frame-Options"] = "DENY";
+                context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+                context.Response.Headers["Referrer-Policy"] =
+                    "strict-origin-when-cross-origin";
+
+                // pass execution to next middleware component
+                await next();
+            });
+
             app.UseHttpsRedirection();
             app.UseRouting();
 
