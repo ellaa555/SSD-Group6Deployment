@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SSD_Lab1EB.Data;
@@ -14,10 +15,12 @@ namespace SSD_Lab1EB.Controllers
     public class MessagesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public MessagesController(ApplicationDbContext context)
+        public MessagesController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // GET: Messages
@@ -44,7 +47,9 @@ namespace SSD_Lab1EB.Controllers
         {
             if (ModelState.IsValid)
             {
-                message.Author = User.Identity?.Name;
+                // Show the poster's name instead of their email (hardening: avoid exposing emails)
+                var user = await _userManager.GetUserAsync(User);
+                message.Author = $"{user?.FirstName} {user?.LastName}".Trim();
                 message.PostedAt = DateTime.UtcNow;
 
                 _context.Add(message);
