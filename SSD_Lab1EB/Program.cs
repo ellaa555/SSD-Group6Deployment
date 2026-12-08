@@ -33,6 +33,16 @@ namespace SSD_Lab1EB
                 .AddDefaultTokenProviders()
                 .AddDefaultUI();
 
+            // Secure authentication cookie
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            });
+            // Secure antiforgery cookie
+            builder.Services.AddAntiforgery(options =>
+            {
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            });
             builder.Services.AddControllersWithViews();
 
             var app = builder.Build();
