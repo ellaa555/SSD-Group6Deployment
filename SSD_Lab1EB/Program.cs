@@ -43,7 +43,15 @@ namespace SSD_Lab1EB
             {
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             });
+
             builder.Services.AddControllersWithViews();
+
+            // Configure HSTS
+            builder.Services.AddHsts(options =>
+            {
+                options.MaxAge = TimeSpan.FromDays(365);
+                options.IncludeSubDomains = true;
+            });
 
             var app = builder.Build();
             // load seeded-user pw from User Secrets            
@@ -65,7 +73,7 @@ namespace SSD_Lab1EB
             else
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+                // Enforce HSTS in non-development environments
                 app.UseHsts();
             }
 
