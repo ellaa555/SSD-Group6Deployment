@@ -6,7 +6,7 @@ namespace SSD_Lab1EB
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -62,9 +62,23 @@ namespace SSD_Lab1EB
             // seed the DB with initial roles and users
             using (var scope = app.Services.CreateScope())
             {
-                DbInitializer.SeedUsersAndRoles(scope.ServiceProvider).Wait();
-            }
+                try
+                {
+                    int result = await DbInitializer.SeedUsersAndRoles(
+                        scope.ServiceProvider);
 
+                    if (result != 0)
+                    {
+                        throw new InvalidOperationException(
+                            $"Database seeding failed with error code {result}.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    app.Logger.LogError(ex, "Database seeding failed.");
+                    throw;
+                }
+            }
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
@@ -109,7 +123,7 @@ namespace SSD_Lab1EB
             app.MapRazorPages()
                .WithStaticAssets();
 
-            app.Run();
+            await app.RunAsync();
         }
     }
 }

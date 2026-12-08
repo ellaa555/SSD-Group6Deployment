@@ -27,7 +27,7 @@ namespace SSD_Lab1EB.Data
             var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
 
             // Apply pending migrations before seeding.
-            context.Database.Migrate();
+            await context.Database.MigrateAsync();
 
             var roleManager =
                 serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
